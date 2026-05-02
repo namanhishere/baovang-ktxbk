@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài liệu API Báo vắng KTXBK</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 960px;
+        }
+        .endpoint {
+            font-family: monospace;
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .card {
+            margin-bottom: 1.5rem;
+        }
+        .card-header h5 {
+            margin-bottom: 0;
+        }
+        pre {
+            background-color: #212529;
+            color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .badge {
+            font-size: 0.9em;
+        }
+        #response-status {
+            font-family: monospace;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 mb-5">
+        <div class="text-center mb-4">
+            <h1 class="display-5">Tài liệu API Báo vắng KTXBK</h1>
+            <p class="lead">API giúp tự động gửi yêu cầu báo vắng lên hệ thống của Ký túc xá Bách Khoa.</p>
+        </div>
+
+        <div class="alert alert-danger" role="alert">
+            <h4 class="alert-heading">Miễn trừ trách nhiệm</h4>
+            <p>Công cụ này được tạo ra với mục đích học tập và tự động hóa cá nhân. Nó không phải là một công cụ chính thức và không có sự liên kết hay bảo chứng nào từ phía Ký túc xá Đại học Bách Khoa.</p>
+            <hr>
+            <p class="mb-0">Người dùng hoàn toàn chịu trách nhiệm về thông tin đăng nhập và dữ liệu mình gửi đi. Chúng tôi không chịu trách nhiệm cho bất kỳ vấn đề nào phát sinh từ việc sử dụng API này.</p>
+            <hr>
+            <h3 class="text-center">Bạn đã được cảnh báo</h3>
+        </div>
+
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tester-tab" data-bs-toggle="tab" data-bs-target="#tester" type="button" role="tab" aria-controls="tester" aria-selected="true">Dùng thử API</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="ios-tab" data-bs-toggle="tab" data-bs-target="#ios" type="button" role="tab" aria-controls="ios" aria-selected="false">Shortcuts iOS</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="docs-tab" data-bs-toggle="tab" data-bs-target="#docs" type="button" role="tab" aria-controls="docs" aria-selected="false">Tài liệu API</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade show active" id="tester" role="tabpanel" aria-labelledby="tester-tab">
+                <div class="card border-primary mt-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5>Dùng thử API trực tiếp</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="api-tester-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="username" class="form-label">Username (Số CCCD)</label>
+                                    <input type="text" class="form-control" id="username" placeholder="0xxxxx" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="fromdate" class="form-label">Từ ngày</label>
+                                    <input type="date" class="form-control" id="fromdate" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="todate" class="form-label">Đến ngày</label>
+                                    <input type="date" class="form-control" id="todate" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">Lý do (Không bắt buộc)</label>
+                                <input type="text" class="form-control" id="reason" placeholder="Về quê thăm gia đình">
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="submit-btn">
+                                Gửi Yêu Cầu
+                            </button>
+                        </form>
+                        <hr class="my-4">
+                        <h5>Kết quả phản hồi</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span><strong>Status:</strong> <span id="response-status">---</span></span>
+                        </div>
+                        <pre><code id="response-output">{
+  "Chưa có phản hồi nào..."
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="ios" role="tabpanel" aria-labelledby="ios-tab">
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Tích hợp Shortcuts iOS</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- <p>Bạn có thể thêm hướng dẫn sử dụng phím tắt iOS tại đây.</p> -->
+                         <!-- center a button -->
+
+                         <a class="btn btn-primary center" href="https://www.icloud.com/shortcuts/033788c3f232450b867c9953b8b2d895">Thêm phím tắt</a>
+                         <div class="mt-1">
+                            <b>Lưu ý!</b> vui lòng kiểm tra shortcut trước khi sử dụng
+                         </div>
+                         
+
+                    </div>
+                </div>
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Hướng dẫn dùng Shortcuts iOS</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- <p>Bạn có thể thêm hướng dẫn sử dụng phím tắt iOS tại đây.</p> -->
+                        <ul class="list-unstyled">
+                        <li><b>Bước 1:</b> Tải xuống phím tắt từ liên kết bên trên.</li>
+                        <li><b>Bước 2:</b> Thay đổi thông tin đăng nhập trong phần request của shortcut.</li>
+                        <li><b>Bước 3:</b> Tạo kịch bản automation.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="docs" role="tabpanel" aria-labelledby="docs-tab">
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Endpoint chính</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>API chỉ có một endpoint để xử lý việc báo vắng.</p>
+                        <p>
+                            <span class="badge bg-success me-2">POST</span>
+                            <span class="endpoint">/api/baovang</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Cấu trúc Request (Body)</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Yêu cầu phải được gửi dưới dạng JSON với <code>Content-Type: application/json</code>.</p>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tham số</th>
+                                        <th>Kiểu dữ liệu</th>
+                                        <th>Bắt buộc?</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>username</code></td>
+                                        <td>String</td>
+                                        <td><span class="badge bg-danger">Có</span></td>
+                                        <td>Mã số sinh viên/Tên đăng nhập.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>password</code></td>
+                                        <td>String</td>
+                                        <td><span class="badge bg-danger">Có</span></td>
+                                        <td>Mật khẩu.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>fromdate</code></td>
+                                        <td>String</td>
+                                        <td><span class="badge bg-danger">Có</span></td>
+                                        <td>Ngày bắt đầu nghỉ. Định dạng: <code>DD/MM/YYYY</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>todate</code></td>
+                                        <td>String</td>
+                                        <td><span class="badge bg-danger">Có</span></td>
+                                        <td>Ngày kết thúc nghỉ. Định dạng: <code>DD/MM/YYYY</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>reason</code></td>
+                                        <td>String</td>
+                                        <td><span class="badge bg-secondary">Không</span></td>
+                                        <td>Lý do báo vắng (mặc định là chuỗi rỗng).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>checkValidate</code></td>
+                                        <td>Boolean</td>
+                                        <td><span class="badge bg-secondary">Không</span></td>
+                                        <td>Bật/tắt kiểm tra logic ngày. Mặc định là <code>true</code>.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <h6>Ví dụ Request Body (JSON)</h6>
+                        <pre><code>{
+    "username": "0xxxxx",
+    "password": "matkhau",
+    "fromdate": "25/12/2025",
+    "todate": "28/12/2025",
+    "reason": "Về quê thăm gia đình"
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Các loại Phản hồi (Response)</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6><span class="badge bg-success me-2">200 OK</span> - Thành công</h6>
+                        <pre><code>{
+    "success": true,
+    "message": "Absentee request submitted successfully."
+}</code></pre>
+                        <hr>
+                        <h6><span class="badge bg-danger me-2">4xx/5xx</span> - Lỗi</h6>
+                        <pre><code>{
+    "success": false,
+    "message": "Mô tả lỗi cụ thể.",
+    "error": true
+}</code></pre>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong><span class="badge bg-warning text-dark">400 Bad Request</span></strong>: Dữ liệu gửi lên không hợp lệ.</li>
+                            <li class="list-group-item"><strong><span class="badge bg-warning text-dark">401 Unauthorized</span></strong>: Sai thông tin đăng nhập.</li>
+                            <li class="list-group-item"><strong><span class="badge bg-warning text-dark">409 Conflict</span></strong>: Yêu cầu bị trùng lặp ngày.</li>
+                            <li class="list-group-item"><strong><span class="badge bg-info text-dark">429 Too Many Requests</span></strong>: Vượt quá giới hạn Rate Limit.</li>
+                            <li class="list-group-item"><strong><span class="badge bg-danger">500 Internal Server Error</span></strong>: Lỗi không xác định phía server.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Các quy tắc và logic nghiệp vụ</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info" role="alert">
+                            <h4 class="alert-heading">Giới hạn yêu cầu (Rate Limiting)</h4>
+                            <ul>
+                                <li><strong>Theo địa chỉ IP:</strong> Tối đa <strong>5</strong> yêu cầu mỗi ngày.</li>
+                                <li><strong>Theo Username:</strong> Tối đa <strong>2</strong> yêu cầu mỗi ngày.</li>
+                            </ul>
+                        </div>
+                        <div class="alert alert-warning" role="alert">
+                            <h4 class="alert-heading">Xác thực ngày tháng (Date Validation)</h4>
+                            <ul>
+                                <li>Định dạng ngày phải là <code>DD/MM/YYYY</code>.</li>
+                                <li>Ngày kết thúc không được nhỏ hơn ngày bắt đầu.</li>
+                                <li>Ngày bắt đầu chỉ được phép trễ nhất là <strong>1 ngày</strong> so với ngày hiện tại.</li>
+                                <li>Ngày kết thúc chỉ được phép báo trước tối đa đến <strong>ngày cuối cùng của tháng sau</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center text-muted mt-4">
+            <p>&copy; 2025 - By @namanhishere</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        const form = document.getElementById('api-tester-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const responseOutput = document.getElementById('response-output');
+        const responseStatus = document.getElementById('response-status');
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const [year, month, day] = dateString.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                Đang gửi...
+            `;
+            responseStatus.textContent = 'loading...';
+            responseOutput.textContent = '';
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const fromDateRaw = document.getElementById('fromdate').value;
+            const toDateRaw = document.getElementById('todate').value;
+            const reason = document.getElementById('reason').value;
+
+            const requestBody = {
+                username: username,
+                password: password,
+                fromdate: formatDate(fromDateRaw),
+                todate: formatDate(toDateRaw),
+                reason: reason
+            };
+            
+            try {
+                const response = await fetch('/api/baovang', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                responseStatus.textContent = `${response.status} ${response.statusText}`;
+                if (response.ok) {
+                    responseStatus.className = 'text-success';
+                } else {
+                    responseStatus.className = 'text-danger';
+                }
+
+                const responseData = await response.json();
+                responseOutput.textContent = JSON.stringify(responseData, null, 2);
+
+            } catch (error) {
+                responseStatus.textContent = 'Network Error';
+                responseStatus.className = 'text-danger';
+                responseOutput.textContent = JSON.stringify({
+                    success: false,
+                    message: `Không thể kết nối đến server API. Hãy chắc chắn server đang chạy và bạn đang truy cập đúng địa chỉ. Lỗi: ${error.message}`,
+                    error: true
+                }, null, 2);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Gửi Yêu Cầu';
+            }
+        });
+    </script>
+</body>
+</html>

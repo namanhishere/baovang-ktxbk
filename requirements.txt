@@ -1,0 +1,5 @@
+requests
+pytesseract
+dotenv
+Pillow
+pytz
